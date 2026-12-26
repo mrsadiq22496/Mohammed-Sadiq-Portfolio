@@ -858,6 +858,126 @@
         .service-row:hover { padding-left: 4px; }
       }
 
+
+      /* ============================================================
+         Premium motion layer — smooth scroll, pinned hero,
+         horizontal work gallery, stacking cards, magnetic buttons
+         ============================================================ */
+      html.lenis-on { scroll-behavior: auto; }
+      ::-webkit-scrollbar { width: 11px; }
+      ::-webkit-scrollbar-track { background: var(--bg-2); }
+      ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 8px; border: 3px solid var(--bg-2); }
+      ::-webkit-scrollbar-thumb:hover { background: var(--accent-text); }
+
+      #progress { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 85%, transparent); border-radius: 0 4px 4px 0; }
+      .nav-inner { transition: height .35s cubic-bezier(.22,1,.36,1); }
+      header.nav.scrolled .nav-inner { height: 56px; }
+      header.nav.scrolled { box-shadow: 0 14px 40px rgba(20,22,15,.08); }
+
+      /* ambient cursor glow + ring (desktop, fine pointer only) */
+      #cursorGlow {
+        position: fixed; left: 0; top: 0; width: 560px; height: 560px; border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 65%);
+        pointer-events: none; z-index: 0; opacity: 0;
+      }
+      #cursorRing {
+        position: fixed; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%;
+        border: 1.5px solid var(--accent-text); pointer-events: none; z-index: 130; opacity: 0;
+        transition: width .3s ease, height .3s ease, background .3s ease, opacity .3s ease;
+      }
+      #cursorRing.show { opacity: .85; }
+      #cursorRing.grow { width: 62px; height: 62px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+      main, footer { position: relative; z-index: 1; }
+      .grain {
+        position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: .045;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      @media (hover: none), (pointer: coarse) { #cursorGlow, #cursorRing { display: none; } }
+
+      /* richer reveals: rise + de-blur + settle */
+      .js .reveal {
+        filter: blur(9px);
+        transition: opacity .95s cubic-bezier(.22,1,.36,1), transform .95s cubic-bezier(.22,1,.36,1), filter .95s cubic-bezier(.22,1,.36,1);
+        transition-delay: var(--d, 0s);
+      }
+      .js .reveal.in { filter: blur(0); }
+      .premium .hero .reveal, .premium .service-row, .premium .about-statement,
+      .premium .chip-cloud, .premium .enquiry-card { transition: none; }
+      .premium .marquee-track { animation: none; will-change: transform; }
+      .premium .btn { transition: background .25s ease, color .25s ease, box-shadow .25s ease, border-color .25s ease; }
+      .premium .work-card { transition: box-shadow .45s ease, border-color .45s ease; }
+
+      /* split text */
+      .char { display: inline-block; will-change: transform; }
+      .premium .mask-line > span { transform: none; transition: none; }
+      .w-wrap { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+      .w-word { display: inline-block; will-change: transform; }
+      .aw { will-change: opacity; }
+      .hero-inner, .hero-shape, .rotating-badge { will-change: transform, opacity; }
+
+      /* stacking service cards */
+      .stacking .service-list { border-top: none; display: grid; gap: 18px; }
+      .stacking .service-row {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+        padding: 34px 30px; box-shadow: 0 20px 44px rgba(20,22,15,.08);
+        transform-origin: center top; will-change: transform;
+      }
+      .stacking .service-row:hover { background: var(--surface); padding-left: 30px; border-color: var(--ink); }
+      @media (min-width: 768px) {
+        .stacking .service-row { position: sticky; top: calc(92px + var(--i, 0) * 18px); }
+      }
+      @media (max-width: 767px) {
+        .stacking .service-row { padding: 26px 20px; }
+        .stacking .service-row:hover { padding-left: 20px; }
+      }
+
+      /* horizontal concept-work gallery (desktop) */
+      .work-progress { display: none; }
+      html.horizontal-on .work-viewport {
+        width: 100vw; margin-left: calc(50% - 50vw);
+        height: calc(100svh - 68px); overflow: hidden;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      html.horizontal-on .work-grid {
+        display: flex; gap: 28px; width: max-content; align-items: stretch;
+        padding-inline: max(20px, calc((100vw - 1180px) / 2));
+        will-change: transform;
+      }
+      html.horizontal-on .work-card { flex: 0 0 min(540px, 44vw); }
+      html.horizontal-on .work-progress {
+        display: block; height: 4px; border-radius: 4px; background: var(--line);
+        margin: 30px max(20px, calc((100vw - 1180px) / 2)) 0; overflow: hidden;
+      }
+      .work-progress-fill { display: block; height: 100%; background: var(--accent-text); transform: scaleX(0); transform-origin: left; }
+      .work-card { position: relative; }
+      .work-card::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 55%);
+        opacity: 0; transition: opacity .35s ease;
+      }
+      .work-card:hover::after { opacity: 1; }
+      .mock-card { will-change: transform; }
+
+      /* process progress line */
+      .process-progress {
+        height: 4px; border-radius: 4px; margin-bottom: 36px; overflow: hidden;
+        background: color-mix(in srgb, currentColor 20%, transparent);
+      }
+      .process-progress-fill { display: block; height: 100%; background: var(--dark-panel-ink); transform: scaleX(0); transform-origin: left; }
+
+      .price-card .amount { font-variant-numeric: tabular-nums; }
+      .chip { will-change: transform, opacity; }
+
+      /* giant footer word */
+      footer { overflow: hidden; }
+      .footer-big {
+        font-family: var(--font-display); font-weight: 800; white-space: nowrap;
+        font-size: clamp(4.6rem, 16.5vw, 14.5rem); line-height: .88; letter-spacing: -.03em;
+        color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--ink) 24%, transparent);
+        margin-bottom: 34px; user-select: none; will-change: transform;
+      }
+      @media print { #cursorGlow, #cursorRing, .grain, .footer-big { display: none !important; } .js .reveal { filter: none !important; } }
+
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         *, *::before, *::after {
@@ -867,11 +987,16 @@
         }
         .js .reveal, .js .mask-line > span { opacity: 1; transform: none; }
         .marquee-track { animation: none; flex-wrap: wrap; width: auto; }
+        #cursorGlow, #cursorRing, .grain { display: none; }
+        .js .reveal { filter: none; }
       }
     </style>
   </head>
   <body>
     <div id="progress" aria-hidden="true"></div>
+    <div id="cursorGlow" aria-hidden="true"></div>
+    <div id="cursorRing" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
 
     <header class="nav" id="siteNav">
       <div class="wrap">
@@ -1062,7 +1187,8 @@
             <h2>See what your business <span class="hl">could look like</span></h2>
             <p>Sample concepts showing the style, speed and enquiry-focused layout I build. Your site will be designed around your business, your colours and your customers.</p>
           </div>
-          <div class="work-grid">
+          <div class="work-viewport" id="workViewport">
+          <div class="work-grid" id="workGrid">
             <article class="work-card reveal reveal-zoom" data-tilt>
               <div class="browser">
                 <div class="browser-bar">
@@ -1158,6 +1284,8 @@
                 <span class="concept-badge">Concept</span>
               </div>
             </article>
+          </div>
+          <div class="work-progress" aria-hidden="true"><span class="work-progress-fill" id="workProgressFill"></span></div>
           </div>
           <p class="work-note reveal">Running a different kind of business? <strong>Shops, gyms, boutiques, tutors, real estate, photographers</strong> — if your customers are online, your website should be too.</p>
         </div>
@@ -1382,6 +1510,7 @@
     </main>
 
     <footer>
+      <div class="wrap"><div class="footer-big" id="footerBig" aria-hidden="true">SADIQ — HYDERABAD</div></div>
       <div class="wrap footer-inner">
         <span>© <span id="year"></span> Mohammed Sadiq · Website Designer, Hyderabad</span>
         <span>
@@ -1394,11 +1523,16 @@
 
     <button id="toTop" aria-label="Back to top">↑</button>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
     <script>
       (function () {
         "use strict";
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var finePointer = window.matchMedia("(pointer: fine)").matches;
+        var premium = !reduced && !!window.gsap && !!window.ScrollTrigger;
+        if (premium) document.documentElement.classList.add("premium");
 
         /* ---------- marquee content ---------- */
         var items = ["Landing Pages", "Business Websites", "WhatsApp Enquiry Setup", "Mobile-First Design", "Fast Loading", "Hyderabad → Worldwide"];
@@ -1475,7 +1609,7 @@
           progress.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
           nav.classList.toggle("scrolled", y > 24);
           toTop.classList.toggle("show", y > 700);
-          if (!reduced && window.innerWidth > 767 && y < window.innerHeight * 1.2) {
+          if (!reduced && !premium && window.innerWidth > 767 && y < window.innerHeight * 1.2) {
             parallaxEls.forEach(function (el) {
               var f = parseFloat(el.getAttribute("data-parallax"));
               el.style.translate = "0 " + (y * f) + "px";
@@ -1488,7 +1622,8 @@
         }, { passive: true });
         onScroll();
         toTop.addEventListener("click", function () {
-          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+          if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.5 });
+          else window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
         });
 
         /* ---------- active nav link ---------- */
@@ -1540,7 +1675,7 @@
         });
 
         /* ---------- card tilt (desktop) ---------- */
-        if (finePointer && !reduced) {
+        if (finePointer && !reduced && !premium) {
           document.querySelectorAll("[data-tilt]").forEach(function (card) {
             card.addEventListener("pointermove", function (e) {
               var r = card.getBoundingClientRect();
@@ -1636,6 +1771,322 @@
             done();
           }
         });
+
+
+        /* ============================================================
+           PREMIUM MOTION ENGINE — Lenis smooth scroll + GSAP
+           ============================================================ */
+        if (premium) {
+          gsap.registerPlugin(ScrollTrigger);
+          ScrollTrigger.config({ ignoreMobileResize: true });
+
+          /* ----- butter-smooth scrolling (native touch stays native) ----- */
+          var lenis = null;
+          if (window.Lenis) {
+            lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 1 });
+            window.__lenis = lenis;
+            document.documentElement.classList.add("lenis-on");
+            lenis.on("scroll", ScrollTrigger.update);
+            gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+            gsap.ticker.lagSmoothing(0);
+            document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+              a.addEventListener("click", function (e) {
+                var id = a.getAttribute("href");
+                if (id.length < 2) return;
+                var target = document.querySelector(id);
+                if (!target) return;
+                e.preventDefault();
+                lenis.scrollTo(target, { offset: -76, duration: 1.45 });
+              });
+            });
+          }
+
+          /* ----- text splitting helpers ----- */
+          function splitChars(el) {
+            el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+            (function walk(node) {
+              Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+                if (child.nodeType === 3) {
+                  var frag = document.createDocumentFragment();
+                  child.textContent.split("").forEach(function (ch) {
+                    if (ch === " ") { frag.appendChild(document.createTextNode(" ")); return; }
+                    var sp = document.createElement("span");
+                    sp.className = "char"; sp.textContent = ch; sp.setAttribute("aria-hidden", "true");
+                    frag.appendChild(sp);
+                  });
+                  node.replaceChild(frag, child);
+                } else if (child.nodeType === 1) walk(child);
+              });
+            })(el);
+            return el.querySelectorAll(".char");
+          }
+          function splitWords(el, masked) {
+            if (masked) el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+            (function walk(node) {
+              Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+                if (child.nodeType === 3) {
+                  var frag = document.createDocumentFragment();
+                  child.textContent.split(/(\s+)/).forEach(function (part) {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+                    if (masked) {
+                      var wrap = document.createElement("span"); wrap.className = "w-wrap"; wrap.setAttribute("aria-hidden", "true");
+                      var inner = document.createElement("span"); inner.className = "w-word"; inner.textContent = part;
+                      wrap.appendChild(inner); frag.appendChild(wrap);
+                    } else {
+                      var sp = document.createElement("span"); sp.className = "aw"; sp.textContent = part;
+                      frag.appendChild(sp);
+                    }
+                  });
+                  node.replaceChild(frag, child);
+                } else if (child.nodeType === 1 && child.tagName !== "BR") walk(child);
+              });
+            })(el);
+            return el.querySelectorAll(masked ? ".w-word" : ".aw");
+          }
+
+          /* ----- hero intro: letters cascade in ----- */
+          var heroName = document.getElementById("heroName");
+          var chars = splitChars(heroName);
+          var heroBits = document.querySelectorAll(".hero .availability, .hero .hero-role, .hero .hero-sub, .hero .hero-ctas, .hero .hero-meta, .hero .scroll-hint");
+          gsap.set(chars, { yPercent: 118, rotate: 7 });
+          gsap.set(heroBits, { opacity: 0, y: 28 });
+          gsap.set(".rotating-badge", { scale: 0, rotate: -40, opacity: 0 });
+          gsap.set(".shape-disc", { scale: 0 });
+          var intro = gsap.timeline({ defaults: { ease: "power4.out" }, delay: 0.08 });
+          intro
+            .to(chars, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.045, clearProps: "transform" })
+            .to(heroBits, { opacity: 1, y: 0, duration: 0.9, stagger: 0.09, clearProps: "opacity,transform" }, "-=0.62")
+            .to(".shape-disc", { scale: 1, duration: 0.9, ease: "back.out(1.7)" }, "-=0.7")
+            .to(".rotating-badge", { scale: 1, rotate: 0, opacity: 1, duration: 0.9, ease: "back.out(1.6)", clearProps: "transform,opacity" }, "-=0.75");
+
+          /* ----- section headings: word-by-word masked reveal ----- */
+          document.querySelectorAll("section h2").forEach(function (h2) {
+            var words = splitWords(h2, true);
+            gsap.set(words, { yPercent: 118, rotate: 5 });
+            gsap.to(words, {
+              yPercent: 0, rotate: 0, duration: 0.95, ease: "power4.out", stagger: 0.05,
+              clearProps: "transform",
+              scrollTrigger: { trigger: h2, start: "top 88%", once: true }
+            });
+          });
+
+          /* ----- about statement: words light up as you read/scroll ----- */
+          var statement = document.querySelector(".about-statement");
+          if (statement) {
+            statement.classList.add("in");
+            var aw = splitWords(statement, false);
+            gsap.fromTo(aw, { opacity: 0.14 }, {
+              opacity: 1, ease: "none", stagger: 0.06,
+              scrollTrigger: { trigger: statement, start: "top 82%", end: "bottom 42%", scrub: 0.6 }
+            });
+          }
+
+          /* ----- marquee reacts to scroll velocity & direction ----- */
+          var marqueeTween = gsap.to(track, { xPercent: -50, duration: 24, ease: "none", repeat: -1 });
+          var marqueeDir = 1, marqueeDecay;
+          ScrollTrigger.create({
+            start: 0, end: "max",
+            onUpdate: function (self) {
+              marqueeDir = self.direction || 1;
+              var boost = Math.min(Math.abs(self.getVelocity()) / 900, 3.2);
+              gsap.to(marqueeTween, { timeScale: marqueeDir * (1 + boost), duration: 0.25, overwrite: true });
+              clearTimeout(marqueeDecay);
+              marqueeDecay = setTimeout(function () {
+                gsap.to(marqueeTween, { timeScale: marqueeDir, duration: 0.7, overwrite: true });
+              }, 140);
+            }
+          });
+          var marqueeEl = document.querySelector(".marquee");
+          marqueeEl.addEventListener("mouseenter", function () { gsap.to(marqueeTween, { timeScale: 0, duration: 0.4, overwrite: true }); });
+          marqueeEl.addEventListener("mouseleave", function () { gsap.to(marqueeTween, { timeScale: marqueeDir, duration: 0.5, overwrite: true }); });
+
+          /* ----- stacking service cards ----- */
+          var serviceList = document.querySelector(".service-list");
+          var rows = gsap.utils.toArray(".service-row");
+          if (serviceList && rows.length) {
+            document.getElementById("services").classList.add("stacking");
+            rows.forEach(function (row, i) {
+              row.style.setProperty("--i", i);
+              row.classList.add("in");
+              gsap.fromTo(row, { opacity: 0, y: 56 }, {
+                opacity: 1, y: 0, duration: 0.9, ease: "power3.out", clearProps: "opacity",
+                scrollTrigger: { trigger: row, start: "top 94%", once: true }
+              });
+              if (i < rows.length - 1) {
+                gsap.to(row, {
+                  scale: 0.94, filter: "brightness(0.9)", ease: "none", immediateRender: false,
+                  scrollTrigger: { trigger: rows[i + 1], start: "top bottom", end: "top 22%", scrub: true }
+                });
+              }
+            });
+          }
+
+          /* ----- process: progress line + cinematic clip reveal ----- */
+          var stepsEl = document.querySelector(".steps");
+          if (stepsEl) {
+            var prog = document.createElement("div");
+            prog.className = "process-progress"; prog.setAttribute("aria-hidden", "true");
+            prog.innerHTML = '<span class="process-progress-fill"></span>';
+            stepsEl.parentNode.insertBefore(prog, stepsEl);
+            gsap.to(prog.firstChild, {
+              scaleX: 1, ease: "none",
+              scrollTrigger: { trigger: "#process", start: "top 65%", end: "bottom 75%", scrub: 0.5 }
+            });
+          }
+          gsap.fromTo("#process", { clipPath: "inset(3.5% 2.5% round 36px)" }, {
+            clipPath: "inset(0% 0% round 0px)", ease: "none",
+            scrollTrigger: { trigger: "#process", start: "top bottom", end: "top 32%", scrub: true }
+          });
+
+          /* ----- pricing amounts count up ----- */
+          document.querySelectorAll(".price-card .amount").forEach(function (amt) {
+            var target = parseInt(amt.textContent.replace(/[^0-9]/g, ""), 10);
+            if (!target) return;
+            var obj = { v: 0 };
+            ScrollTrigger.create({
+              trigger: amt, start: "top 88%", once: true,
+              onEnter: function () {
+                gsap.to(obj, {
+                  v: target, duration: 1.6, ease: "power3.out",
+                  onUpdate: function () { amt.textContent = "₹" + Math.round(obj.v).toLocaleString("en-IN"); },
+                  onComplete: function () { amt.textContent = "₹" + target.toLocaleString("en-IN"); }
+                });
+              }
+            });
+          });
+
+          /* ----- skill chips pop in with a spring ----- */
+          var chipCloud = document.querySelector(".chip-cloud");
+          if (chipCloud) {
+            chipCloud.classList.add("in");
+            gsap.from(chipCloud.querySelectorAll(".chip"), {
+              scale: 0.5, opacity: 0, y: 36, rotation: function () { return gsap.utils.random(-9, 9); },
+              duration: 0.75, ease: "back.out(1.9)", stagger: 0.05, clearProps: "transform,opacity",
+              scrollTrigger: { trigger: chipCloud, start: "top 90%", once: true }
+            });
+          }
+
+          /* ----- contact card gentle parallax ----- */
+          document.querySelector(".enquiry-card").classList.add("in");
+          gsap.fromTo(".enquiry-card", { y: 54 }, {
+            y: -18, ease: "none", immediateRender: false,
+            scrollTrigger: { trigger: "#contact", start: "top bottom", end: "bottom bottom", scrub: 0.8 }
+          });
+
+          /* ----- giant footer word drifts across ----- */
+          gsap.fromTo("#footerBig", { xPercent: 2.5 }, {
+            xPercent: -6, ease: "none",
+            scrollTrigger: { trigger: "footer", start: "top bottom", end: "bottom bottom", scrub: 0.8 }
+          });
+
+          /* ----- responsive scenes: pinned hero + horizontal gallery (desktop),
+                   gentle parallax hero (phone/tablet) ----- */
+          var mm = gsap.matchMedia();
+          mm.add("(min-width: 1024px)", function () {
+            var tl = gsap.timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: { trigger: ".hero", start: "top top", end: "+=72%", scrub: 1, pin: true, anticipatePin: 1 }
+            });
+            tl.to(".hero-inner", { y: -96, opacity: 0.12, scale: 0.965 }, 0)
+              .to(heroName.querySelectorAll(".mask-line")[0], { x: -84 }, 0)
+              .to(heroName.querySelectorAll(".mask-line")[1], { x: 84 }, 0)
+              .to(".shape-ring", { y: 130, scale: 1.25, opacity: 0.35 }, 0)
+              .to(".shape-disc", { y: -170, x: -60 }, 0)
+              .to(".shape-plus", { y: 190, rotate: 120 }, 0)
+              .to(".rotating-badge", { y: -130, rotate: 50, opacity: 0 }, 0)
+              .to(".hero-grid-bg", { y: 90, opacity: 0.08 }, 0);
+          });
+          mm.add("(max-width: 1023px)", function () {
+            gsap.to(".hero-inner", {
+              y: 64, opacity: 0.3, ease: "none", immediateRender: false,
+              scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+            });
+            gsap.to(".shape-ring", {
+              y: 90, ease: "none", immediateRender: false,
+              scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+            });
+          });
+          mm.add("(min-width: 1024px) and (min-height: 640px)", function () {
+            document.documentElement.classList.add("horizontal-on");
+            var grid = document.getElementById("workGrid");
+            var viewport = document.getElementById("workViewport");
+            function distance() { return Math.max(0, grid.scrollWidth - window.innerWidth); }
+            var scrollTween = gsap.to(grid, {
+              x: function () { return -distance(); }, ease: "none",
+              scrollTrigger: {
+                trigger: viewport, start: "top 68px",
+                end: function () { return "+=" + distance(); },
+                scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true
+              }
+            });
+            gsap.to("#workProgressFill", {
+              scaleX: 1, ease: "none",
+              scrollTrigger: {
+                trigger: viewport, start: "top 68px",
+                end: function () { return "+=" + distance(); },
+                scrub: 1, invalidateOnRefresh: true
+              }
+            });
+            grid.querySelectorAll(".work-card").forEach(function (card) {
+              var inner = card.querySelector(".mock-card");
+              if (inner) gsap.fromTo(inner, { x: 34 }, {
+                x: -34, ease: "none",
+                scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: "left right", end: "right left", scrub: true }
+              });
+            });
+            return function () { document.documentElement.classList.remove("horizontal-on"); };
+          });
+
+          /* ----- magnetic buttons + smooth 3D tilt + shine (fine pointer) ----- */
+          if (finePointer) {
+            document.querySelectorAll(".btn:not([type='submit'])").forEach(function (btn) {
+              var xTo = gsap.quickTo(btn, "x", { duration: 0.4, ease: "power3" });
+              var yTo = gsap.quickTo(btn, "y", { duration: 0.4, ease: "power3" });
+              btn.addEventListener("pointermove", function (e) {
+                var r = btn.getBoundingClientRect();
+                xTo((e.clientX - r.left - r.width / 2) * 0.28);
+                yTo((e.clientY - r.top - r.height / 2) * 0.34);
+              });
+              btn.addEventListener("pointerleave", function () {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.75, ease: "elastic.out(1, 0.42)" });
+              });
+            });
+            document.querySelectorAll("[data-tilt]").forEach(function (card) {
+              gsap.set(card, { transformPerspective: 950 });
+              var rxTo = gsap.quickTo(card, "rotationX", { duration: 0.55, ease: "power3" });
+              var ryTo = gsap.quickTo(card, "rotationY", { duration: 0.55, ease: "power3" });
+              card.addEventListener("pointermove", function (e) {
+                var r = card.getBoundingClientRect();
+                var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+                ryTo((px - 0.5) * 7); rxTo((0.5 - py) * 7);
+                card.style.setProperty("--mx", (px * 100) + "%");
+                card.style.setProperty("--my", (py * 100) + "%");
+              });
+              card.addEventListener("pointerleave", function () { rxTo(0); ryTo(0); });
+            });
+
+            /* cursor glow + trailing ring */
+            var glow = document.getElementById("cursorGlow");
+            var ring = document.getElementById("cursorRing");
+            gsap.set([glow, ring], { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 3 });
+            var glowX = gsap.quickTo(glow, "x", { duration: 0.9, ease: "power3" });
+            var glowY = gsap.quickTo(glow, "y", { duration: 0.9, ease: "power3" });
+            var ringX = gsap.quickTo(ring, "x", { duration: 0.38, ease: "power3" });
+            var ringY = gsap.quickTo(ring, "y", { duration: 0.38, ease: "power3" });
+            window.addEventListener("pointermove", function (e) {
+              glowX(e.clientX); glowY(e.clientY); ringX(e.clientX); ringY(e.clientY);
+              gsap.to(glow, { opacity: 1, duration: 0.6, overwrite: "auto" });
+              ring.classList.add("show");
+            }, { passive: true });
+            document.addEventListener("mouseover", function (e) {
+              ring.classList.toggle("grow", !!e.target.closest("a, button, .chip, .service-row, .faq-q"));
+            });
+          }
+
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
+          window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+        }
 
         document.getElementById("year").textContent = new Date().getFullYear();
       })();
