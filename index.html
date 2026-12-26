@@ -1260,10 +1260,37 @@
         content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%;
         background: currentColor; opacity: .1; right: 12%; bottom: 16%; pointer-events: none;
       }
-      /* highlighted heading words stay readable in dark mode */
-      @media (prefers-color-scheme: dark) { h2 .hl, .about-statement .hl { color: var(--accent-ink); } }
-      html[data-theme="dark"] h2 .hl, html[data-theme="dark"] .about-statement .hl { color: var(--accent-ink); }
-      html[data-theme="light"] h2 .hl, html[data-theme="light"] .about-statement .hl { color: inherit; }
+      /* ---------- highlighted words (.hl) ----------
+         On phones a highlight often wraps onto a second line. With the
+         default box-decoration-break:slice the gradient is painted once
+         across the whole (two-line) box and then sliced, so the first
+         line loses its band and the second line gets a solid block.
+         clone repaints the band (and the side padding) on every line
+         fragment, so each line gets the same even marker swipe. */
+      h2 .hl, .about-statement .hl {
+        background-image: linear-gradient(transparent 60%, var(--hl-band, var(--accent)) 60%);
+        background-repeat: no-repeat;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        padding-inline: .07em;
+      }
+      /* dark mode: soften the band instead of darkening the text —
+         only the lower part of each glyph sits on the band, so dark
+         text would vanish against the dark background above it */
+      @media (prefers-color-scheme: dark) {
+        :root { --hl-band: color-mix(in srgb, var(--accent) 42%, transparent); }
+      }
+      html[data-theme="dark"] { --hl-band: color-mix(in srgb, var(--accent) 42%, transparent); }
+      html[data-theme="light"] { --hl-band: var(--accent); }
+      /* phones: a touch more line spacing so the band on one line
+         never crowds the letters of the line below it */
+      @media (max-width: 767px) {
+        h2 { line-height: 1.14; }
+        .about-statement { line-height: 1.38; }
+        h2 .hl, .about-statement .hl {
+          background-image: linear-gradient(transparent 58%, var(--hl-band, var(--accent)) 58%);
+        }
+      }
       .sticky-cta .btn-ghost { background: var(--surface); }
       .sticky-cta.hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
       @media (max-width: 767px) {
