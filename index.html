@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Mohammed Sadiq — website designer in Hyderabad. Fast, modern websites and WhatsApp enquiry setup for small businesses." />
+    <meta name="description" content="Mohammed Sadiq — website designer from Hyderabad. BCA (Information Technology), ACME Degree College. I build fast, mobile-first websites and WhatsApp enquiry setup for small businesses." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Mohammed Sadiq — Website Designer, Hyderabad" />
     <meta property="og:description" content="Fast, modern websites for small businesses — with WhatsApp enquiry setup built in. Landing pages from ₹7,999." />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"ProfessionalService","name":"Mohammed Sadiq — Website Designer","description":"Fast, modern websites and WhatsApp enquiry setup for small businesses.","email":"Mdsadiq0930@gmail.com","areaServed":"Hyderabad, India","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressCountry":"IN"},"sameAs":["https://www.instagram.com/md_sadiq_22496"],"priceRange":"₹7,999–₹24,999"}
+    {"@context":"https://schema.org","@type":"ProfessionalService","name":"Mohammed Sadiq — Website Designer","description":"Fast, modern websites and WhatsApp enquiry setup for small businesses.","email":"Mdsadiq0930@gmail.com","areaServed":"Hyderabad, India","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressCountry":"IN"},"sameAs":["https://www.instagram.com/md_sadiq_22496","https://www.linkedin.com/in/mohammed-sadiq-2b6435375/","https://github.com/mrsadiq22496"],"priceRange":"₹7,999–₹24,999"}
     </script>
     <link rel="icon" href="data:," />
     <script>document.documentElement.classList.add("js");</script>
@@ -1342,6 +1342,384 @@
         }
       }
       @media print { .motion-notice { display: none !important; } }
+
+      /* ============================================================
+         Framer-style background layer — animated mesh gradients,
+         glowing orbs, dot grids and glass surfaces. Every section
+         gets its own composition in the brand palette (lime, warm
+         amber, teal, soft rose) instead of one flat fill repeated.
+         ============================================================ */
+      :root {
+        --mesh-lime: rgba(200, 245, 66, .52);
+        --mesh-amber: rgba(255, 183, 71, .36);
+        --mesh-teal: rgba(45, 212, 191, .28);
+        --mesh-rose: rgba(240, 166, 200, .26);
+        --dot: rgba(20, 22, 15, .11);
+        --glass: color-mix(in srgb, var(--surface) 76%, transparent);
+        --glass-line: color-mix(in srgb, var(--ink) 13%, transparent);
+        --aurora-1: rgba(200, 245, 66, .34);
+        --aurora-2: rgba(45, 212, 191, .26);
+        --aurora-3: rgba(255, 183, 71, .22);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --mesh-lime: rgba(200, 245, 66, .17);
+          --mesh-amber: rgba(255, 183, 71, .11);
+          --mesh-teal: rgba(45, 212, 191, .14);
+          --mesh-rose: rgba(240, 166, 200, .10);
+          --dot: rgba(242, 243, 234, .09);
+          --aurora-1: rgba(20, 70, 8, .30);
+          --aurora-2: rgba(255, 255, 255, .30);
+          --aurora-3: rgba(255, 183, 71, .28);
+        }
+      }
+      html[data-theme="dark"] {
+        --mesh-lime: rgba(200, 245, 66, .17);
+        --mesh-amber: rgba(255, 183, 71, .11);
+        --mesh-teal: rgba(45, 212, 191, .14);
+        --mesh-rose: rgba(240, 166, 200, .10);
+        --dot: rgba(242, 243, 234, .09);
+        --aurora-1: rgba(20, 70, 8, .30);
+        --aurora-2: rgba(255, 255, 255, .30);
+        --aurora-3: rgba(255, 183, 71, .28);
+      }
+      html[data-theme="light"] {
+        --mesh-lime: rgba(200, 245, 66, .52);
+        --mesh-amber: rgba(255, 183, 71, .36);
+        --mesh-teal: rgba(45, 212, 191, .28);
+        --mesh-rose: rgba(240, 166, 200, .26);
+        --dot: rgba(20, 22, 15, .11);
+        --aurora-1: rgba(200, 245, 66, .34);
+        --aurora-2: rgba(45, 212, 191, .26);
+        --aurora-3: rgba(255, 183, 71, .22);
+      }
+
+      /* ---------- hero: living mesh + orbs + light beam ---------- */
+      .hero { isolation: isolate; }
+      .hero::before {
+        content: ""; position: absolute; inset: -22% -12%; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(620px 460px at 82% 16%, var(--mesh-lime), transparent 66%),
+          radial-gradient(560px 440px at 10% 78%, var(--mesh-amber), transparent 66%),
+          radial-gradient(520px 420px at 46% 108%, var(--mesh-teal), transparent 68%),
+          radial-gradient(420px 340px at 22% 8%, var(--mesh-rose), transparent 68%);
+        animation: meshDrift 24s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+      .hero::after {
+        content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+        background:
+          radial-gradient(900px 340px at 50% -12%, color-mix(in srgb, var(--surface) 55%, transparent), transparent 70%),
+          linear-gradient(to bottom, transparent 58%, var(--bg) 98%);
+      }
+      @keyframes meshDrift {
+        from { transform: translate3d(-2.5%, -1.5%, 0) scale(1) rotate(-1deg); }
+        to   { transform: translate3d(2.5%, 2%, 0) scale(1.09) rotate(1.2deg); }
+      }
+      .hero-orb { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; will-change: transform; }
+      .orb-lime {
+        width: 580px; height: 580px; right: -170px; top: -190px;
+        background: radial-gradient(circle closest-side, var(--mesh-lime) 0%, transparent 100%);
+        animation: orbFloat 13s ease-in-out infinite alternate;
+      }
+      .orb-amber {
+        width: 470px; height: 470px; left: -160px; bottom: -210px;
+        background: radial-gradient(circle closest-side, var(--mesh-amber) 0%, transparent 100%);
+        animation: orbFloat 16s ease-in-out -5s infinite alternate-reverse;
+      }
+      .orb-teal {
+        width: 380px; height: 380px; left: 42%; top: 46%;
+        background: radial-gradient(circle closest-side, var(--mesh-teal) 0%, transparent 100%);
+        animation: orbFloat 18s ease-in-out -9s infinite alternate;
+      }
+      @keyframes orbFloat {
+        from { transform: translate3d(0, 0, 0) scale(1); }
+        to   { transform: translate3d(-46px, 38px, 0) scale(1.14); }
+      }
+      .hero-grid-bg { z-index: 0; }
+      .shape-ring, .shape-disc, .shape-plus { z-index: 1; }
+      .hero-chip, .rotating-badge { z-index: 3; }
+      .availability, .btn-ghost {
+        background: var(--glass);
+        backdrop-filter: blur(12px) saturate(1.5);
+        -webkit-backdrop-filter: blur(12px) saturate(1.5);
+      }
+      .btn-ghost:hover { background: var(--glass); }
+
+      /* ---------- nav + marquee + preloader glass/gradient ---------- */
+      header.nav {
+        background: linear-gradient(180deg,
+          color-mix(in srgb, var(--bg) 86%, transparent),
+          color-mix(in srgb, var(--bg) 62%, transparent));
+        backdrop-filter: blur(18px) saturate(1.6);
+        -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      }
+      .marquee {
+        background: linear-gradient(92deg, #d8ff5e 0%, var(--accent) 45%, #a8e02e 100%);
+        box-shadow: 0 18px 44px rgba(140, 190, 20, .30);
+      }
+      #preloader {
+        background:
+          radial-gradient(640px 460px at 85% 8%, rgba(200, 245, 66, .30), transparent 66%),
+          radial-gradient(560px 440px at 8% 96%, rgba(45, 212, 191, .22), transparent 66%),
+          radial-gradient(440px 360px at 40% 55%, rgba(255, 183, 71, .14), transparent 68%),
+          #101208;
+      }
+
+      /* ---------- per-section backgrounds ---------- */
+      #about {
+        background:
+          radial-gradient(920px 540px at 90% -8%, var(--mesh-lime), transparent 66%),
+          radial-gradient(720px 520px at -12% 112%, var(--mesh-amber), transparent 66%),
+          radial-gradient(var(--dot) 1.3px, transparent 1.4px);
+        background-size: auto, auto, 27px 27px;
+      }
+      .services {
+        background:
+          radial-gradient(860px 560px at -8% 0%, var(--mesh-teal), transparent 66%),
+          radial-gradient(900px 600px at 108% 88%, var(--mesh-lime), transparent 66%),
+          linear-gradient(color-mix(in srgb, var(--line) 46%, transparent) 1px, transparent 1px),
+          linear-gradient(90deg, color-mix(in srgb, var(--line) 46%, transparent) 1px, transparent 1px),
+          var(--bg-2);
+        background-size: auto, auto, 76px 76px, 76px 76px, auto;
+      }
+      .demo {
+        background:
+          radial-gradient(880px 560px at 104% -6%, var(--mesh-amber), transparent 66%),
+          radial-gradient(760px 540px at -10% 104%, var(--mesh-rose), transparent 66%),
+          radial-gradient(var(--dot) 1.3px, transparent 1.4px),
+          var(--bg-2);
+        background-size: auto, auto, 27px 27px, auto;
+      }
+      #work {
+        background:
+          radial-gradient(980px 620px at -6% 0%, var(--mesh-lime), transparent 64%),
+          radial-gradient(860px 600px at 106% 100%, var(--mesh-rose), transparent 64%),
+          radial-gradient(700px 500px at 55% 46%, var(--mesh-teal), transparent 68%);
+        background-size: 1200px 760px, 1100px 760px, 900px 640px;
+        background-repeat: no-repeat;
+      }
+      #finder {
+        background:
+          radial-gradient(840px 520px at 50% -14%, var(--mesh-lime), transparent 66%),
+          radial-gradient(var(--dot) 1.3px, transparent 1.4px);
+        background-size: auto, 27px 27px;
+      }
+      #pricing {
+        background:
+          radial-gradient(980px 600px at 50% -10%, var(--mesh-lime), transparent 64%),
+          radial-gradient(720px 520px at 108% 96%, var(--mesh-amber), transparent 66%),
+          radial-gradient(680px 500px at -10% 88%, var(--mesh-teal), transparent 66%);
+      }
+      .skills {
+        background:
+          linear-gradient(color-mix(in srgb, var(--line) 42%, transparent) 1px, transparent 1px),
+          linear-gradient(90deg, color-mix(in srgb, var(--line) 42%, transparent) 1px, transparent 1px);
+        background-size: 76px 76px;
+      }
+      #faq {
+        background: radial-gradient(820px 520px at -8% 6%, var(--mesh-teal), transparent 66%);
+      }
+
+      /* ---------- process: rotating aurora inside the panel ---------- */
+      .process { position: relative; isolation: isolate; overflow: clip; }
+      .process::before {
+        content: ""; position: absolute; inset: -55%; z-index: 0; pointer-events: none;
+        background: conic-gradient(from 0deg at 50% 50%,
+          transparent 0deg, var(--aurora-1) 62deg, transparent 138deg,
+          var(--aurora-2) 205deg, transparent 272deg, var(--aurora-3) 326deg, transparent 360deg);
+        animation: auroraSpin 38s linear infinite;
+        filter: blur(64px); opacity: .85;
+        mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 34%, transparent 80%);
+        -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 34%, transparent 80%);
+        will-change: transform;
+      }
+      .process::after {
+        content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(760px 440px at 16% 0%, var(--aurora-1), transparent 66%),
+          radial-gradient(760px 440px at 88% 108%, var(--aurora-2), transparent 66%);
+      }
+      @keyframes auroraSpin { to { transform: rotate(360deg); } }
+      .process > .wrap { position: relative; z-index: 1; }
+      .step {
+        background: color-mix(in srgb, var(--dark-panel-ink) 7%, transparent);
+        backdrop-filter: blur(12px) saturate(1.4);
+        -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dark-panel-ink) 22%, transparent);
+      }
+
+      /* ---------- contact: mesh bookend to the hero ---------- */
+      .contact { position: relative; isolation: isolate; overflow: clip; }
+      .contact::before {
+        content: ""; position: absolute; inset: -24% -12%; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(700px 500px at 12% 14%, var(--mesh-lime), transparent 66%),
+          radial-gradient(640px 480px at 90% 82%, var(--mesh-amber), transparent 66%),
+          radial-gradient(560px 440px at 58% 112%, var(--mesh-teal), transparent 68%);
+        animation: meshDrift 28s ease-in-out infinite alternate-reverse;
+        will-change: transform;
+      }
+      .contact::after {
+        content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+        background: linear-gradient(to bottom, var(--bg-2) 0%, transparent 22%, transparent 82%, var(--bg-2) 100%);
+        opacity: .65;
+      }
+      .contact > .wrap { position: relative; z-index: 1; }
+      footer {
+        background:
+          radial-gradient(980px 460px at 50% 118%, var(--mesh-lime), transparent 66%),
+          radial-gradient(var(--dot) 1.3px, transparent 1.4px);
+        background-size: auto, 27px 27px;
+      }
+
+      /* ---------- glass surfaces over the mesh ---------- */
+      .value-card, .demo-stage, .quiz-card, .enquiry-card,
+      .price-card:not(.featured), .chip {
+        background: var(--glass);
+        border-color: var(--glass-line);
+        backdrop-filter: blur(16px) saturate(1.55);
+        -webkit-backdrop-filter: blur(16px) saturate(1.55);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 72%, transparent), var(--shadow);
+      }
+      .value-card, .chip { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 72%, transparent); }
+      .value-card:hover, .chip:hover { border-color: var(--ink); }
+      .chip:hover { background: var(--accent); }
+      .stacking .service-row {
+        background: var(--glass);
+        border-color: var(--glass-line);
+        backdrop-filter: blur(18px) saturate(1.55);
+        -webkit-backdrop-filter: blur(18px) saturate(1.55);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 72%, transparent),
+          0 24px 52px rgba(20, 22, 15, .13);
+      }
+      .stacking .service-row:hover { background: var(--glass); }
+      .price-card.featured {
+        background-image:
+          radial-gradient(420px 300px at 88% -8%, rgba(200, 245, 66, .42), transparent 66%),
+          linear-gradient(155deg, #262b18 0%, var(--ink) 58%);
+      }
+      @media (prefers-color-scheme: dark) {
+        .price-card.featured {
+          background-image:
+            radial-gradient(420px 300px at 88% -8%, rgba(255, 255, 255, .5), transparent 66%),
+            linear-gradient(155deg, #dcff6a 0%, var(--accent) 58%);
+        }
+      }
+      html[data-theme="dark"] .price-card.featured {
+        background-image:
+          radial-gradient(420px 300px at 88% -8%, rgba(255, 255, 255, .5), transparent 66%),
+          linear-gradient(155deg, #dcff6a 0%, var(--accent) 58%);
+      }
+      html[data-theme="light"] .price-card.featured {
+        background-image:
+          radial-gradient(420px 300px at 88% -8%, rgba(200, 245, 66, .42), transparent 66%),
+          linear-gradient(155deg, #262b18 0%, var(--ink) 58%);
+      }
+      .care-banner {
+        background:
+          radial-gradient(520px 300px at 96% 0%, var(--mesh-lime), transparent 66%),
+          var(--glass);
+        backdrop-filter: blur(14px) saturate(1.5);
+        -webkit-backdrop-filter: blur(14px) saturate(1.5);
+      }
+      .contact-method .cm-icon {
+        background: var(--glass);
+        backdrop-filter: blur(10px) saturate(1.5);
+        -webkit-backdrop-filter: blur(10px) saturate(1.5);
+      }
+      .contact-method:hover .cm-icon { background: var(--accent); }
+      .field input, .field select, .field textarea {
+        background: color-mix(in srgb, var(--bg) 72%, transparent);
+      }
+
+      /* ---------- small screens: softer, cheaper mesh ---------- */
+      @media (max-width: 767px) {
+        .orb-lime { width: 380px; height: 380px; right: -150px; top: -130px; }
+        .orb-amber { width: 320px; height: 320px; left: -130px; bottom: -150px; }
+        .orb-teal { width: 260px; height: 260px; left: 52%; }
+        .hero::before, .contact::before { inset: -14% -30%; }
+        .value-card, .demo-stage, .quiz-card, .enquiry-card,
+        .price-card:not(.featured), .stacking .service-row, .step {
+          backdrop-filter: blur(10px) saturate(1.4);
+          -webkit-backdrop-filter: blur(10px) saturate(1.4);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html:not(.motion-on) .hero::before, html:not(.motion-on) .contact::before,
+        html:not(.motion-on) .process::before, html:not(.motion-on) .hero-orb {
+          animation: none !important;
+        }
+      }
+      @media print {
+        .hero::before, .hero::after, .hero-orb, .process::before, .process::after,
+        .contact::before, .contact::after { display: none !important; }
+      }
+
+      /* ---------- personal profile panel (about me) ---------- */
+      .profile-panel {
+        margin-top: 58px; display: grid; grid-template-columns: 300px 1fr;
+        border: 1px solid var(--glass-line); border-radius: 28px; overflow: hidden;
+        background: var(--glass);
+        backdrop-filter: blur(16px) saturate(1.55);
+        -webkit-backdrop-filter: blur(16px) saturate(1.55);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 72%, transparent), var(--shadow);
+      }
+      .profile-id {
+        padding: 36px 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+        background:
+          radial-gradient(340px 260px at 18% 0%, var(--mesh-lime), transparent 68%),
+          radial-gradient(300px 240px at 108% 104%, var(--mesh-teal), transparent 68%),
+          color-mix(in srgb, var(--surface) 55%, transparent);
+        border-right: 1px solid var(--glass-line);
+      }
+      .profile-monogram {
+        width: 104px; height: 104px; border-radius: 30px; display: grid; place-items: center;
+        font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; letter-spacing: -0.03em;
+        background: linear-gradient(145deg, #dcff6a, var(--accent) 55%, #9ed81f);
+        color: var(--accent-ink); border: 1.5px solid var(--accent-ink);
+        box-shadow: 0 16px 34px rgba(140, 190, 20, .32); transform: rotate(-3deg);
+        margin-bottom: 20px;
+      }
+      .profile-id h3 { font-family: var(--font-display); font-size: 1.65rem; line-height: 1.12; margin: 0; }
+      .profile-role { font-weight: 800; color: var(--accent-text); margin: 2px 0 0; }
+      .profile-place { color: var(--muted); font-weight: 600; margin: 0; }
+      .profile-status {
+        margin-top: 18px; display: inline-flex; align-items: center; gap: 9px;
+        border: 1px solid var(--glass-line); background: var(--glass);
+        padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: .86rem;
+      }
+      .profile-status .live { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; animation: pulse 2s ease-in-out infinite; }
+      .profile-story { padding: 36px 38px; min-width: 0; }
+      .profile-story h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 12px; line-height: 1.15; }
+      .profile-story > p { color: var(--muted); margin: 0 0 14px; max-width: 640px; }
+      .profile-story > p strong { color: var(--ink); }
+      .journey { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--line); }
+      .journey li { display: grid; grid-template-columns: 168px 1fr; gap: 20px; padding: 16px 2px; border-bottom: 1px solid var(--line); }
+      .journey .when { font-family: var(--font-display); font-weight: 800; color: var(--accent-text); }
+      .journey .what { font-weight: 600; }
+      .journey .what small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; }
+      .profile-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+      .profile-links a {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+        padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 800; font-size: .93rem;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .25s ease, border-color .25s ease;
+      }
+      .profile-links a:hover { transform: translateY(-3px); background: var(--accent); color: var(--accent-ink); border-color: var(--accent-ink); }
+      @media (max-width: 880px) {
+        .profile-panel { grid-template-columns: 1fr; margin-top: 44px; }
+        .profile-id { border-right: none; border-bottom: 1px solid var(--glass-line); padding: 30px 26px; }
+        .profile-monogram { width: 84px; height: 84px; font-size: 2rem; border-radius: 24px; margin-bottom: 16px; }
+        .profile-story { padding: 30px 26px; }
+      }
+      @media (max-width: 560px) {
+        .journey li { grid-template-columns: 1fr; gap: 3px; padding: 14px 2px; }
+        .profile-links a { flex: 1 1 44%; justify-content: center; }
+      }
+      @media (hover: none), (pointer: coarse) {
+        .profile-links a:hover { transform: none; background: var(--surface); color: var(--ink); border-color: var(--line); }
+      }
     </style>
   </head>
   <body>
@@ -1396,6 +1774,9 @@
         <div class="hero-shape shape-ring" data-parallax="0.06" aria-hidden="true"></div>
         <div class="hero-shape shape-disc" data-parallax="-0.12" aria-hidden="true"></div>
         <div class="hero-shape shape-plus" aria-hidden="true">+</div>
+        <div class="hero-orb orb-lime" data-parallax="0.05" aria-hidden="true"></div>
+        <div class="hero-orb orb-amber" data-parallax="-0.04" aria-hidden="true"></div>
+        <div class="hero-orb orb-teal" data-parallax="0.08" aria-hidden="true"></div>
         <div class="rotating-badge" aria-hidden="true">
           <svg viewBox="0 0 132 132">
             <defs><path id="circlePath" d="M 66,66 m -50,0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0" /></defs>
@@ -1417,12 +1798,13 @@
             <span class="typed-wrap"><span id="typed">landing pages</span><span class="caret" aria-hidden="true"></span></span>
           </p>
           <p class="hero-sub reveal" style="--d:.45s">
-            I design <strong>fast, modern websites for small businesses</strong> — with WhatsApp
+            Assalamualaikum, I'm <strong>Mohammed Sadiq from Hyderabad</strong>. I design
+            <strong>fast, modern websites for small businesses</strong> — with WhatsApp
             enquiry setup built in, so visitors don't just look, they message you.
           </p>
           <div class="hero-ctas reveal" style="--d:.55s">
             <a class="btn btn-primary" href="#contact">Start a project <span class="arrow">↗</span></a>
-            <a class="btn btn-ghost" href="#work">See concept work</a>
+            <a class="btn btn-ghost" href="#about">Mere baare me · About me</a>
           </div>
           <div class="hero-meta reveal" style="--d:.65s">
             <span>
@@ -1455,25 +1837,70 @@
       <section id="about">
         <div class="wrap">
           <div class="section-head reveal">
-            <span class="kicker">About me</span>
-            <h2>Your business deserves a website that <span class="hl">actually brings enquiries.</span></h2>
+            <span class="kicker">About me · Mere baare me</span>
+            <h2>Assalamualaikum, I'm <span class="hl">Mohammed Sadiq.</span></h2>
           </div>
           <div class="about-grid">
             <p class="about-statement reveal reveal-left">
-              I'm Mohammed Sadiq, a website designer from Hyderabad.
-              <span class="dim">Most small businesses lose customers because their online presence is
-              slow, outdated, or hard to contact.</span>
-              I fix that with <span class="hl">clean design, fast loading pages</span> and one-tap
-              WhatsApp enquiries — <span class="dim">so the next customer who finds you online
-              becomes a conversation, not a missed chance.</span>
+              I'm a website designer from Hyderabad with a BCA in Information Technology.
+              <span class="dim">I help small businesses — restaurants, salons, coaching institutes,
+              clinics and shops — look professional online and turn visitors into enquiries.</span>
+              My style is simple: <span class="hl">clean design, fast loading pages</span> and
+              one-tap WhatsApp contact, <span class="dim">built mobile-first for the customers
+              who find you on their phones.</span>
             </p>
             <ul class="fact-list reveal reveal-right" style="--d:.1s">
               <li><span class="k">Name</span><span class="v">Mohammed Sadiq</span></li>
               <li><span class="k">Role</span><span class="v">Website Designer</span></li>
               <li><span class="k">Based in</span><span class="v">Hyderabad, India</span></li>
+              <li><span class="k">Education</span><span class="v">BCA, Information Technology — ACME Degree College (2023–2026)</span></li>
               <li><span class="k">Focus</span><span class="v">Small businesses &amp; startups</span></li>
+              <li><span class="k">I build with</span><span class="v">HTML · CSS · JavaScript</span></li>
               <li><span class="k">Style</span><span class="v">Clean · Fast · Mobile-first</span></li>
+              <li><span class="k">Status</span><span class="v">Available for freelance projects</span></li>
             </ul>
+          </div>
+
+          <div class="profile-panel reveal reveal-zoom">
+            <div class="profile-id">
+              <div class="profile-monogram" aria-hidden="true">MS</div>
+              <h3>Mohammed Sadiq</h3>
+              <p class="profile-role">Website Designer for Small Businesses</p>
+              <p class="profile-place">Hyderabad, India · Working online, anywhere</p>
+              <span class="profile-status"><span class="live"></span> Available for freelance projects</span>
+            </div>
+            <div class="profile-story">
+              <h3>Meri kahani, short mein</h3>
+              <p>Main <strong>Hyderabad se hoon</strong> aur small businesses ke liye websites banata hoon.
+              Mera kaam sirf ek sundar page banana nahi hai — website aisi honi chahiye jo
+              <strong>phone par fast khule, professional dikhe, aur customer ko ek tap mein
+              call ya WhatsApp enquiry tak le jaaye.</strong></p>
+              <p>Isi liye har site mein main mobile-first design, saaf-saaf information aur
+              enquiry buttons wahi rakhta hoon jahan customer decide karta hai.</p>
+              <ul class="journey">
+                <li>
+                  <span class="when">2023 – 2026</span>
+                  <span class="what">BCA, Information Technology
+                    <small>ACME Degree College — my technology foundation.</small></span>
+                </li>
+                <li>
+                  <span class="when">Abhi · Now</span>
+                  <span class="what">Website designer for small businesses
+                    <small>Landing pages, business websites aur WhatsApp enquiry setup — Hyderabad se, online kahin bhi.</small></span>
+                </li>
+                <li>
+                  <span class="when">Mera toolbox</span>
+                  <span class="what">HTML · CSS · JavaScript
+                    <small>Premium scroll animations ke liye GSAP, ScrollTrigger aur Lenis — jaise is portfolio mein dikh raha hai.</small></span>
+                </li>
+              </ul>
+              <div class="profile-links">
+                <a href="https://www.linkedin.com/in/mohammed-sadiq-2b6435375/" target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a href="https://github.com/mrsadiq22496" target="_blank" rel="noopener">GitHub ↗</a>
+                <a href="https://www.instagram.com/md_sadiq_22496" target="_blank" rel="noopener">Instagram · @md_sadiq_22496 ↗</a>
+                <a href="mailto:Mdsadiq0930@gmail.com">Email me ↗</a>
+              </div>
+            </div>
           </div>
           <div class="value-row">
             <div class="value-card reveal" style="--d:0s">
@@ -1890,7 +2317,7 @@
         <div class="wrap">
           <div class="section-head reveal">
             <span class="kicker">Toolbox</span>
-            <h2>Skills I bring to your project</h2>
+            <h2>Meri skills &amp; toolbox</h2>
           </div>
           <div class="chip-cloud reveal">
             <span class="chip">Website Design</span>
@@ -1899,6 +2326,8 @@
             <span class="chip">JavaScript</span>
             <span class="chip">Responsive Design</span>
             <span class="chip">WhatsApp Enquiry Setup</span>
+            <span class="chip">GSAP + ScrollTrigger</span>
+            <span class="chip">Lenis Smooth Scroll</span>
             <span class="chip">Scroll Animations</span>
             <span class="chip">Speed Optimisation</span>
             <span class="chip">SEO Basics</span>
@@ -1963,6 +2392,16 @@
                 <span><span class="cm-label">Follow on Instagram</span><br /><span class="cm-value">@md_sadiq_22496</span></span>
                 <span class="cm-arrow">↗</span>
               </a>
+              <a class="contact-method" href="https://www.linkedin.com/in/mohammed-sadiq-2b6435375/" target="_blank" rel="noopener">
+                <span class="cm-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></span>
+                <span><span class="cm-label">Connect on LinkedIn</span><br /><span class="cm-value">Mohammed Sadiq</span></span>
+                <span class="cm-arrow">↗</span>
+              </a>
+              <a class="contact-method" href="https://github.com/mrsadiq22496" target="_blank" rel="noopener">
+                <span class="cm-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></span>
+                <span><span class="cm-label">See my code on GitHub</span><br /><span class="cm-value">@mrsadiq22496</span></span>
+                <span class="cm-arrow">↗</span>
+              </a>
               <a class="contact-method" href="#top">
                 <span class="cm-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
                 <span><span class="cm-label">Based in</span><br /><span class="cm-value">Hyderabad, India</span></span>
@@ -2018,6 +2457,8 @@
         <span>
           <a href="mailto:Mdsadiq0930@gmail.com">Email</a> ·
           <a href="https://www.instagram.com/md_sadiq_22496?evlk=Z3cwcng3d2FrYnlw" target="_blank" rel="noopener">Instagram</a> ·
+          <a href="https://www.linkedin.com/in/mohammed-sadiq-2b6435375/" target="_blank" rel="noopener">LinkedIn</a> ·
+          <a href="https://github.com/mrsadiq22496" target="_blank" rel="noopener">GitHub</a> ·
           <a href="#top">Back to top ↑</a>
         </span>
       </div>
