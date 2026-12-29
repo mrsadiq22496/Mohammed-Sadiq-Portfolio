@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before / After Slider — Daily Build by Mohammed Sadiq</title>
+<meta name="description" content="Drag the slider to compare a plain business listing with a designed website homepage. A daily web experiment by Mohammed Sadiq, website designer in Hyderabad.">
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#161a22; --panel2:#1c212c; --text:#f2f4f8; --muted:#a7b0c0;
+    --accent:#ffb454; --accent2:#ff7a59; --line:rgba(255,255,255,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,122,89,.22), transparent 60%),
+      radial-gradient(800px 480px at -10% 20%, rgba(255,180,84,.16), transparent 60%),
+      var(--bg);
+    color:var(--text); line-height:1.55;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#14100a;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900}
+  .brand small{display:block;font-weight:500;color:var(--muted)}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--muted);font-size:.9rem}
+  h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.08;margin:8px 0 12px;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:62ch;margin:0 0 22px;font-size:1.05rem}
+
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+  .presets button{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    padding:10px 18px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .presets button:hover{transform:translateY(-1px)}
+  .presets button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#14100a;border-color:transparent}
+  .presets button:focus-visible,.slider:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  /* ---------- comparison stage ---------- */
+  .stage{
+    position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    aspect-ratio:16/10;background:var(--panel);box-shadow:0 30px 70px rgba(0,0,0,.45);
+    --split:50%;
+  }
+  .layer{position:absolute;inset:0;overflow:hidden}
+  .layer-after{clip-path:inset(0 0 0 var(--split))}
+  .tag{
+    position:absolute;top:14px;z-index:5;font-size:.78rem;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;padding:6px 12px;border-radius:999px;pointer-events:none;
+  }
+  .tag-before{left:14px;background:rgba(0,0,0,.55);color:#e8e8e8}
+  .tag-after{right:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#14100a}
+
+  /* plain "before" listing */
+  .before{background:#e9e9e9;color:#333;font-family:Georgia,"Times New Roman",serif;padding:clamp(18px,4vw,44px)}
+  .before h2{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,2.1rem);font-weight:400}
+  .before p{margin:0 0 14px;color:#555;max-width:46ch}
+  .before ul{margin:0;padding-left:20px;color:#444}
+  .before li{margin:5px 0}
+  .before .plain-btn{display:inline-block;margin-top:18px;border:1px solid #999;background:#f5f5f5;color:#333;
+    padding:7px 16px;font-family:inherit}
+
+  /* designed "after" homepage */
+  .after{padding:clamp(18px,4vw,44px);color:#fff;display:flex;flex-direction:column;justify-content:center;
+    background:linear-gradient(130deg,var(--after-a,#3b1d5e),var(--after-b,#b83a5e) 60%,var(--after-c,#ff7a59))}
+  .after .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.75rem;font-weight:800;opacity:.9;margin:0 0 10px}
+  .after h2{margin:0 0 10px;font-size:clamp(1.7rem,4.6vw,3rem);line-height:1.05;letter-spacing:-.02em;max-width:14ch}
+  .after p{margin:0 0 20px;max-width:44ch;opacity:.94}
+  .after .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .after .cta{background:#fff;color:#14100a;font-weight:800;border-radius:999px;padding:12px 22px}
+  .after .chip{border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 16px;font-weight:600;font-size:.92rem}
+
+  /* handle + range */
+  .handle{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#fff;z-index:6;
+    transform:translateX(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+  .handle::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:46px;height:46px;border-radius:50%;background:#fff;color:#14100a;display:grid;place-items:center;
+    font-weight:900;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:7;
+    -webkit-appearance:none;appearance:none;background:transparent}
+  .hint{color:var(--muted);font-size:.92rem;margin:12px 2px 0}
+  .hint strong{color:var(--text)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:30px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:1.05rem}
+  .card p{margin:0;color:var(--muted)}
+  .card .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;margin-bottom:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#14100a;font-weight:900}
+
+  footer{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  footer a{color:var(--accent)}
+  @media (max-width:640px){
+    .stage{aspect-ratio:4/5}
+    .before ul{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .presets button{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">M</span>
+      <span>Mohammed Sadiq<small>Website designer · Hyderabad</small></span>
+    </div>
+    <span class="pill">Daily build · 29 Dec 2026</span>
+  </header>
+
+  <main>
+    <h1>Same business.<br><span class="grad">Very different first impression.</span></h1>
+    <p class="lede">Most local businesses are found through a plain listing — a name, a few lines, nothing to
+      remember. Drag the slider to see what the same business looks like with a designed homepage.
+      Try all three business types.</p>
+
+    <div class="presets" role="group" aria-label="Choose a business type">
+      <button type="button" data-preset="salon" aria-pressed="true">Salon &amp; Spa</button>
+      <button type="button" data-preset="cafe" aria-pressed="false">Café</button>
+      <button type="button" data-preset="interior" aria-pressed="false">Interior Studio</button>
+    </div>
+
+    <section class="stage" id="stage" aria-label="Before and after comparison">
+      <div class="layer before" aria-hidden="true">
+        <h2 id="beforeTitle">Glow Studio Salon</h2>
+        <p id="beforeText">Haircut, colour, facial and bridal services. Walk-ins welcome. Open all days 10 AM – 9 PM.</p>
+        <ul id="beforeList">
+          <li>Haircut &amp; styling</li>
+          <li>Colour &amp; keratin</li>
+          <li>Facials &amp; clean-ups</li>
+          <li>Bridal packages</li>
+        </ul>
+        <span class="plain-btn">Call now</span>
+      </div>
+
+      <div class="layer layer-after">
+        <div class="after" id="afterPanel" style="height:100%">
+          <p class="kicker" id="afterKicker">Glow Studio · Hyderabad</p>
+          <h2 id="afterTitle">Walk in tired. Walk out glowing.</h2>
+          <p id="afterText">Signature hair, skin and bridal care — book your slot in under a minute, no waiting at the counter.</p>
+          <div class="row">
+            <span class="cta" id="afterCta">Book an appointment</span>
+            <span class="chip" id="afterChip">Open today till 9 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <span class="tag tag-before">Before</span>
+      <span class="tag tag-after">After</span>
+      <div class="handle" aria-hidden="true"></div>
+      <input class="slider" id="slider" type="range" min="0" max="100" value="50" step="1"
+             aria-label="Comparison slider. Move left to reveal more of the designed homepage, right to show more of the plain listing.">
+    </section>
+    <p class="hint"><strong>Drag anywhere on the picture</strong> — or focus the slider and use the
+      ← → arrow keys. <span id="readout" aria-live="polite">Showing 50% designed homepage.</span></p>
+
+    <div class="cards">
+      <article class="card">
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Clear in three seconds</h3>
+        <p>A strong headline tells a visitor what you do and why it matters, before they scroll or leave.</p>
+      </article>
+      <article class="card">
+        <span class="num" aria-hidden="true">2</span>
+        <h3>One obvious next step</h3>
+        <p>Book, call or message — a designed page makes the main action impossible to miss on a phone.</p>
+      </article>
+      <article class="card">
+        <span class="num" aria-hidden="true">3</span>
+        <h3>Looks like your business</h3>
+        <p>Colours, words and layout matched to your shop — not the same grey box every listing gets.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <span>A self-contained daily experiment — no libraries, works offline once loaded.</span>
+    <span><a href="../../">← Back to portfolio</a> · <a href="../">All daily builds</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var presets = {
+    salon: {
+      beforeTitle:"Glow Studio Salon",
+      beforeText:"Haircut, colour, facial and bridal services. Walk-ins welcome. Open all days 10 AM – 9 PM.",
+      beforeList:["Haircut & styling","Colour & keratin","Facials & clean-ups","Bridal packages"],
+      kicker:"Glow Studio · Hyderabad",
+      title:"Walk in tired. Walk out glowing.",
+      text:"Signature hair, skin and bridal care — book your slot in under a minute, no waiting at the counter.",
+      cta:"Book an appointment", chip:"Open today till 9 PM",
+      colours:["#3b1d5e","#b83a5e","#ff7a59"]
+    },
+    cafe: {
+      beforeTitle:"Corner Cup Café",
+      beforeText:"Coffee, snacks and sandwiches. Seating available. Open 8 AM – 11 PM.",
+      beforeList:["Espresso & cold coffee","Sandwiches & maggi","Fresh bakes","Free Wi-Fi"],
+      kicker:"Corner Cup · Hyderabad",
+      title:"Your corner. Your coffee. Your pause.",
+      text:"Slow mornings, quick lunch breaks and late-evening adda — see the menu and order ahead on WhatsApp.",
+      cta:"See the menu", chip:"Order ahead, skip the queue",
+      colours:["#2a1608","#8a4b1f","#e08a3c"]
+    },
+    interior: {
+      beforeTitle:"Nest Interiors",
+      beforeText:"Home interiors, modular kitchen and wardrobes. Free site visit. Call for quotation.",
+      beforeList:["Modular kitchens","Wardrobes & TV units","False ceiling & lighting","Full-home interiors"],
+      kicker:"Nest Interiors · Hyderabad",
+      title:"Homes that feel finished, not furnished.",
+      text:"See real design directions, honest budget ranges and book a free consultation for your flat.",
+      cta:"Book a free consultation", chip:"Free site visit this week",
+      colours:["#10231f","#1f5c4d","#c9a45c"]
+    }
+  };
+
+  var stage = document.getElementById("stage");
+  var slider = document.getElementById("slider");
+  var readout = document.getElementById("readout");
+  var afterPanel = document.getElementById("afterPanel");
+
+  function setSplit(value){
+    stage.style.setProperty("--split", value + "%");
+    readout.textContent = "Showing " + (100 - value) + "% designed homepage.";
+  }
+  slider.addEventListener("input", function(){ setSplit(Number(slider.value)); });
+  setSplit(50);
+
+  function applyPreset(name){
+    var p = presets[name];
+    if(!p) return;
+    document.getElementById("beforeTitle").textContent = p.beforeTitle;
+    document.getElementById("beforeText").textContent = p.beforeText;
+    var list = document.getElementById("beforeList");
+    list.innerHTML = "";
+    p.beforeList.forEach(function(item){
+      var li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+    document.getElementById("afterKicker").textContent = p.kicker;
+    document.getElementById("afterTitle").textContent = p.title;
+    document.getElementById("afterText").textContent = p.text;
+    document.getElementById("afterCta").textContent = p.cta;
+    document.getElementById("afterChip").textContent = p.chip;
+    afterPanel.style.setProperty("--after-a", p.colours[0]);
+    afterPanel.style.setProperty("--after-b", p.colours[1]);
+    afterPanel.style.setProperty("--after-c", p.colours[2]);
+    document.querySelectorAll(".presets button").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.dataset.preset === name ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".presets button").forEach(function(btn){
+    btn.addEventListener("click", function(){ applyPreset(btn.dataset.preset); });
+  });
+  applyPreset("salon");
+})();
+</script>
+</body>
+</html>
