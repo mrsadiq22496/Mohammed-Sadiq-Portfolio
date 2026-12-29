@@ -617,6 +617,12 @@
         box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
       }
       .enquiry-card .btn { width: 100%; justify-content: center; }
+      .enquiry-card .btn[disabled] { opacity: .65; cursor: wait; transform: none; }
+      .form-status { display: none; margin: 16px 0 0; padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: .95rem; line-height: 1.5; }
+      .form-status.show { display: block; }
+      .form-status.success { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); color: var(--ink); border: 1.5px solid var(--accent-text); }
+      .form-status.error { background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); }
+      .form-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
       footer {
         padding: 44px 0 calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -2439,7 +2445,7 @@
             </div>
             <div class="enquiry-card reveal reveal-right" style="--d:.12s">
               <h3>Send an enquiry</h3>
-              <p>Fill this in and it opens a ready-to-send email to me — takes less than a minute.</p>
+              <p>Fill this in and your enquiry comes straight to my email — takes less than a minute.</p>
               <form id="enquiryForm">
                 <div class="field">
                   <label for="fName">Your name</label>
@@ -2448,6 +2454,14 @@
                 <div class="field">
                   <label for="fBusiness">Your business</label>
                   <input id="fBusiness" name="business" type="text" placeholder="e.g. Khan Biryani House, Tolichowki" />
+                </div>
+                <div class="field">
+                  <label for="fPhone">Your phone / WhatsApp number</label>
+                  <input id="fPhone" name="phone" type="tel" placeholder="e.g. 98765 43210" autocomplete="tel" required />
+                </div>
+                <div class="field">
+                  <label for="fEmail">Your email (optional)</label>
+                  <input id="fEmail" name="email" type="email" placeholder="e.g. you@example.com" autocomplete="email" />
                 </div>
                 <div class="field">
                   <label for="fPackage">Package you're interested in</label>
@@ -2464,7 +2478,9 @@
                   <label for="fMessage">Anything else I should know?</label>
                   <textarea id="fMessage" name="message" placeholder="Tell me a little about what you need…"></textarea>
                 </div>
-                <button class="btn btn-primary" type="submit">Send enquiry via email <span class="arrow">↗</span></button>
+                <input class="form-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                <button class="btn btn-primary" id="enquirySubmit" type="submit">Send enquiry <span class="arrow">↗</span></button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
               </form>
             </div>
           </div>
@@ -2812,30 +2828,58 @@
           });
         });
 
-        /* ---------- enquiry form → email ---------- */
+        /* ---------- enquiry form → direct to email ---------- */
         document.getElementById("enquiryForm").addEventListener("submit", function (e) {
           e.preventDefault();
+          var form = e.target;
+          var status = document.getElementById("formStatus");
+          var submitBtn = document.getElementById("enquirySubmit");
           var name = document.getElementById("fName").value.trim();
           var business = document.getElementById("fBusiness").value.trim();
+          var phone = document.getElementById("fPhone").value.trim();
+          var email = document.getElementById("fEmail").value.trim();
           var pkg = packageSelect.value;
           var message = document.getElementById("fMessage").value.trim();
-          var subject = "Website enquiry from " + (name || "a new client");
-          var body = [
-            "Hi Mohammed Sadiq,",
-            "",
-            "My name is " + (name || "—") + ".",
-            business ? "My business: " + business : "",
-            "Package I'm interested in: " + pkg,
-            message ? "\n" + message : "",
-            "",
-            "Please get back to me with the next steps. Thank you!"
-          ].filter(Boolean).join("\n");
-          var mailLink = document.createElement("a");
-          mailLink.href = "mailto:Mdsadiq0930@gmail.com?subject=" +
-            encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-          document.body.appendChild(mailLink);
-          mailLink.click();
-          document.body.removeChild(mailLink);
+          var payload = {
+            name: name,
+            business: business || "—",
+            phone: phone,
+            email: email || "—",
+            package: pkg,
+            message: message || "—",
+            _subject: "New website enquiry from " + (name || "a new client"),
+            _template: "table",
+            _honey: form.querySelector('[name="_honey"]').value
+          };
+          if (email) payload._replyto = email;
+          status.className = "form-status";
+          status.textContent = "";
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending…";
+          fetch("https://formsubmit.co/ajax/Mdsadiq0930@gmail.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && (data.success === true || data.success === "true")) {
+                status.className = "form-status show success";
+                status.textContent = "Thank you — your enquiry has been sent. Mohammed Sadiq will get back to you soon.";
+                form.reset();
+              } else {
+                status.className = "form-status show error";
+                status.textContent = "Sorry, the enquiry could not be sent just now. Please email Mdsadiq0930@gmail.com directly.";
+              }
+            })
+            .catch(function () {
+              status.className = "form-status show error";
+              status.textContent = "Sorry, the enquiry could not be sent just now. Please email Mdsadiq0930@gmail.com directly.";
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = 'Send enquiry <span class="arrow">↗</span>';
+            });
         });
 
         /* ---------- copy email ---------- */
