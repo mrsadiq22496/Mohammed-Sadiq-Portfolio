@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST Invoice Generator — Daily Build by Mohammed Sadiq</title>
+<meta name="description" content="A free, phone-friendly GST invoice generator for small businesses. Add items, split CGST and SGST automatically, then print or copy a WhatsApp summary.">
+<style>
+  :root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#eef3f8;--card:#fff;--brand:#0f6b4f;--brand2:#0b4f3a;--soft:#e7f4ef;--radius:16px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;padding:28px 18px 22px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 14px}
+  header .wrap{padding:0}
+  h1{margin:0 0 6px;font-size:clamp(1.55rem,5vw,2.3rem);letter-spacing:-.02em}
+  header p{margin:0;opacity:.92;max-width:640px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;font-size:.8rem;margin-bottom:10px}
+  main{padding:18px 0 34px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 6px 22px rgba(23,32,43,.06)}
+  .card h2{margin:0 0 12px;font-size:1rem}
+  label{display:block;font-size:.83rem;font-weight:650;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .items{margin-top:14px}
+  .item{display:grid;grid-template-columns:2.2fr .7fr 1fr auto;gap:8px;align-items:end;padding:10px 0;border-top:1px dashed var(--line)}
+  .item label{margin-top:0}
+  .remove{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;cursor:pointer;font:inherit}
+  .remove:hover{background:#fdf0f0}
+  button.primary{background:var(--brand);color:#fff;border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+  button.primary:hover{background:var(--brand2)}
+  button.ghost{background:var(--soft);color:var(--brand2);border:1px solid #bfe0d2;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .preview{margin-top:14px}
+  .invoice{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+  .invoice-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:12px}
+  .invoice-head h3{margin:0;font-size:1.25rem}
+  .muted{color:var(--muted);font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.94rem}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .totals{margin-left:auto;max-width:320px;width:100%}
+  .totals div{display:flex;justify-content:space-between;padding:5px 0}
+  .totals .grand{border-top:2px solid var(--ink);font-weight:800;font-size:1.08rem;padding-top:9px;margin-top:5px}
+  .words{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.92rem}
+  footer{color:var(--muted);font-size:.88rem;padding:0 0 28px}
+  footer a{color:var(--brand2)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:999px;transition:transform .25s;z-index:5;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media (max-width:720px){
+    .grid{grid-template-columns:1fr}
+    .item{grid-template-columns:1fr 1fr}
+    .item .desc{grid-column:1/-1}
+    .invoice{padding:14px}
+    th.hide,td.hide{display:none}
+    .actions button{flex:1}
+  }
+  @media print{
+    body{background:#fff}
+    header,.editor,.actions,footer,.toast{display:none!important}
+    main{padding:0}
+    .card{border:0;box-shadow:none;padding:0}
+    .preview{margin:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">Daily Build · 30 December 2026</span>
+    <h1>GST Invoice Generator</h1>
+    <p>A simple invoice maker for small shops, salons, cafés and freelancers. Add your items, pick the GST rate, and the CGST / SGST split is calculated for you.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="editor">
+    <div class="grid">
+      <section class="card" aria-labelledby="seller-h">
+        <h2 id="seller-h">Your business</h2>
+        <label for="biz">Business name</label>
+        <input id="biz" value="Your Business Name" autocomplete="organization">
+        <label for="bizDetail">Phone / address (optional)</label>
+        <input id="bizDetail" placeholder="Hyderabad · 98XXXXXXXX">
+        <div class="row2">
+          <div>
+            <label for="invNo">Invoice number</label>
+            <input id="invNo" value="INV-001">
+          </div>
+          <div>
+            <label for="invDate">Date</label>
+            <input id="invDate" type="date">
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="buyer-h">
+        <h2 id="buyer-h">Customer &amp; tax</h2>
+        <label for="customer">Customer name</label>
+        <input id="customer" placeholder="Customer name">
+        <div class="row2">
+          <div>
+            <label for="gstRate">GST rate</label>
+            <select id="gstRate">
+              <option value="0">0% — no GST</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+          <div>
+            <label for="discount">Discount (%)</label>
+            <input id="discount" type="number" min="0" max="100" step="0.5" value="0" inputmode="decimal">
+          </div>
+        </div>
+        <label for="note">Note (optional)</label>
+        <input id="note" placeholder="Thank you for your business">
+      </section>
+    </div>
+
+    <section class="card items" aria-labelledby="items-h">
+      <h2 id="items-h">Items</h2>
+      <div id="itemList"></div>
+      <div class="actions">
+        <button class="ghost" id="addItem" type="button">+ Add item</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card preview" aria-labelledby="preview-h">
+    <h2 id="preview-h" class="editor">Invoice preview</h2>
+    <div class="invoice" id="invoice">
+      <div class="invoice-head">
+        <div>
+          <h3 id="pBiz">Your Business Name</h3>
+          <div class="muted" id="pBizDetail"></div>
+        </div>
+        <div>
+          <strong>TAX INVOICE</strong>
+          <div class="muted" id="pMeta"></div>
+        </div>
+      </div>
+      <p class="muted" id="pCustomer" style="margin:12px 0 0"></p>
+      <table>
+        <thead><tr><th>#</th><th>Item</th><th class="num hide">Qty</th><th class="num hide">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody id="pRows"></tbody>
+      </table>
+      <div class="totals" id="pTotals"></div>
+      <div class="words" id="pWords"></div>
+      <p class="muted" id="pNote" style="margin-bottom:0"></p>
+    </div>
+    <div class="actions">
+      <button class="primary" id="printBtn" type="button">Print / Save PDF</button>
+      <button class="ghost" id="copyBtn" type="button">Copy WhatsApp summary</button>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Built by <a href="../../">Mohammed Sadiq</a>, website designer in Hyderabad ·
+  <a href="../">More daily build experiments</a>. Amounts are indicative — please confirm your GST rate with your accountant.
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var inr = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2});
+  var items = [
+    {desc:"Website design (starter package)", qty:1, rate:2999},
+    {desc:"Domain & hosting setup", qty:1, rate:999}
+  ];
+
+  $("invDate").value = new Date().toISOString().slice(0,10);
+
+  function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function renderItems(){
+    $("itemList").innerHTML = items.map(function(it,i){
+      return '<div class="item">' +
+        '<div class="desc"><label for="d'+i+'">Description</label>' +
+        '<input id="d'+i+'" data-i="'+i+'" data-k="desc" value="'+esc(it.desc)+'" placeholder="Item or service"></div>' +
+        '<div><label for="q'+i+'">Qty</label>' +
+        '<input id="q'+i+'" data-i="'+i+'" data-k="qty" type="number" min="0" step="1" value="'+it.qty+'" inputmode="numeric"></div>' +
+        '<div><label for="r'+i+'">Rate (₹)</label>' +
+        '<input id="r'+i+'" data-i="'+i+'" data-k="rate" type="number" min="0" step="1" value="'+it.rate+'" inputmode="decimal"></div>' +
+        '<button class="remove" type="button" data-remove="'+i+'" aria-label="Remove item '+(i+1)+'">✕</button>' +
+        '</div>';
+    }).join("");
+  }
+
+  var ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  var tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function twoDigits(n){ return n<20 ? ones[n] : tens[Math.floor(n/10)] + (n%10 ? " "+ones[n%10] : ""); }
+  function inWords(n){
+    n = Math.round(n);
+    if(n===0) return "Zero";
+    var parts=[];
+    var crore=Math.floor(n/10000000); n%=10000000;
+    var lakh=Math.floor(n/100000); n%=100000;
+    var thousand=Math.floor(n/1000); n%=1000;
+    var hundred=Math.floor(n/100); var rest=n%100;
+    if(crore) parts.push(twoDigits(crore)+" Crore");
+    if(lakh) parts.push(twoDigits(lakh)+" Lakh");
+    if(thousand) parts.push(twoDigits(thousand)+" Thousand");
+    if(hundred) parts.push(ones[hundred]+" Hundred");
+    if(rest) parts.push(twoDigits(rest));
+    return parts.join(" ");
+  }
+
+  function calc(){
+    var subtotal = items.reduce(function(s,it){ return s + (Number(it.qty)||0)*(Number(it.rate)||0); },0);
+    var discPct = Math.min(100, Math.max(0, Number($("discount").value)||0));
+    var discount = subtotal * discPct/100;
+    var taxable = subtotal - discount;
+    var rate = Number($("gstRate").value)||0;
+    var gst = taxable * rate/100;
+    return {subtotal:subtotal, discPct:discPct, discount:discount, taxable:taxable,
+            rate:rate, cgst:gst/2, sgst:gst/2, total:taxable+gst};
+  }
+
+  function renderPreview(){
+    var c = calc();
+    $("pBiz").textContent = $("biz").value.trim() || "Your Business Name";
+    $("pBizDetail").textContent = $("bizDetail").value.trim();
+    var dateVal = $("invDate").value;
+    var dateText = dateVal ? new Date(dateVal+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}) : "";
+    $("pMeta").textContent = ($("invNo").value.trim()||"INV-001") + (dateText ? " · " + dateText : "");
+    $("pCustomer").textContent = $("customer").value.trim() ? "Billed to: " + $("customer").value.trim() : "";
+    $("pRows").innerHTML = items.map(function(it,i){
+      var amt=(Number(it.qty)||0)*(Number(it.rate)||0);
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(it.desc||"Item")+"</td>" +
+        '<td class="num hide">'+(Number(it.qty)||0)+"</td>" +
+        '<td class="num hide">'+inr.format(Number(it.rate)||0)+"</td>" +
+        '<td class="num">'+inr.format(amt)+"</td></tr>";
+    }).join("") || '<tr><td colspan="5" class="muted">No items yet — add one above.</td></tr>';
+
+    var rows = "<div><span>Subtotal</span><span>"+inr.format(c.subtotal)+"</span></div>";
+    if(c.discount>0) rows += "<div><span>Discount ("+c.discPct+"%)</span><span>− "+inr.format(c.discount)+"</span></div>";
+    if(c.rate>0){
+      rows += "<div><span>CGST ("+(c.rate/2)+"%)</span><span>"+inr.format(c.cgst)+"</span></div>";
+      rows += "<div><span>SGST ("+(c.rate/2)+"%)</span><span>"+inr.format(c.sgst)+"</span></div>";
+    }
+    rows += '<div class="grand"><span>Total payable</span><span>'+inr.format(c.total)+"</span></div>";
+    $("pTotals").innerHTML = rows;
+    $("pWords").textContent = "Amount in words: Rupees " + inWords(c.total) + " only.";
+    $("pNote").textContent = $("note").value.trim();
+    return c;
+  }
+
+  function refresh(){ renderItems(); renderPreview(); }
+
+  document.addEventListener("input", function(e){
+    var t=e.target;
+    if(t.dataset && t.dataset.k){
+      var i=Number(t.dataset.i);
+      items[i][t.dataset.k] = t.dataset.k==="desc" ? t.value : t.value;
+      renderPreview();
+    } else {
+      renderPreview();
+    }
+  });
+  document.addEventListener("click", function(e){
+    var r=e.target.closest ? e.target.closest("[data-remove]") : null;
+    if(r){ items.splice(Number(r.dataset.remove),1); refresh(); }
+  });
+  $("addItem").addEventListener("click", function(){
+    items.push({desc:"",qty:1,rate:0}); refresh();
+    var last=document.querySelectorAll("#itemList .item input");
+    if(last.length) last[last.length-3].focus();
+  });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+
+  var toastTimer;
+  function toast(msg){
+    var el=$("toast"); el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); },2600);
+  }
+
+  $("copyBtn").addEventListener("click", function(){
+    var c=calc();
+    var lines=[
+      "*" + ($("biz").value.trim()||"Your Business Name") + "*",
+      "Invoice " + ($("invNo").value.trim()||"INV-001")
+    ];
+    if($("customer").value.trim()) lines.push("Customer: " + $("customer").value.trim());
+    lines.push("");
+    items.forEach(function(it,i){
+      lines.push((i+1)+". "+(it.desc||"Item")+" — "+(Number(it.qty)||0)+" × "+inr.format(Number(it.rate)||0)+" = "+inr.format((Number(it.qty)||0)*(Number(it.rate)||0)));
+    });
+    lines.push("");
+    lines.push("Subtotal: " + inr.format(c.subtotal));
+    if(c.discount>0) lines.push("Discount ("+c.discPct+"%): − " + inr.format(c.discount));
+    if(c.rate>0) lines.push("GST ("+c.rate+"%): " + inr.format(c.cgst+c.sgst));
+    lines.push("*Total payable: " + inr.format(c.total) + "*");
+    if($("note").value.trim()) lines.push($("note").value.trim());
+    var text=lines.join("\n");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("WhatsApp summary copied — paste it in your chat."); },
+        function(){ toast("Copy failed — select the preview text manually."); });
+    } else {
+      toast("Clipboard is not available in this browser.");
+    }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
