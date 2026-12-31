@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator for Small Shops — Mohammed Sadiq</title>
+<meta name="description" content="Work out a monthly EMI for a customer in seconds: product price, down payment, interest rate and tenure, with a copyable WhatsApp summary.">
+<style>
+  :root{
+    --bg:#0f172a; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --accent:#0d9488; --accent-dark:#0f766e; --line:#e2e8f0; --soft:#f0fdfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#134e4a);color:var(--ink);min-height:100vh;padding:24px 16px 48px}
+  .wrap{max-width:920px;margin:0 auto}
+  header{color:#fff;text-align:center;margin:12px 0 24px}
+  header .kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#5eead4;font-weight:700}
+  header h1{margin:8px 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.1}
+  header p{margin:0;color:#cbd5e1;font-size:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 16px;font-size:18px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .presets button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .presets button:hover{border-color:var(--accent);color:var(--accent-dark)}
+  .emi-hero{background:var(--soft);border:1.5px solid #99f6e4;border-radius:14px;padding:18px;text-align:center}
+  .emi-hero .label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-dark)}
+  .emi-hero .amount{font-size:clamp(34px,7vw,48px);font-weight:800;line-height:1.1;margin:4px 0}
+  .emi-hero .per{color:var(--muted);font-size:14px}
+  .rows{margin-top:16px}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .row:last-child{border-bottom:none}
+  .row span:first-child{color:var(--muted)}
+  .row span:last-child{font-weight:700;text-align:right}
+  .note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:14px}
+  .error{display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{flex:1;min-width:160px;border:none;border-radius:10px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.secondary{background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent)}
+  footer{color:#94a3b8;text-align:center;font-size:13px;margin-top:28px;line-height:1.6}
+  footer a{color:#5eead4}
+  @media (max-width:720px){
+    body{padding:16px 12px 36px}
+    .grid{grid-template-columns:1fr}
+    .card{padding:18px}
+    .actions{flex-direction:column}
+    .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Daily Build · 31 Dec 2026</div>
+    <h1>EMI Calculator for Small Shops</h1>
+    <p>Quote a customer their monthly instalment in seconds — no spreadsheet needed.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="EMI inputs">
+      <h2>Product &amp; loan details</h2>
+
+      <label for="product">Product name (optional)</label>
+      <input id="product" type="text" placeholder="e.g. 43-inch Smart TV" autocomplete="off">
+
+      <label for="price">Product price (₹)</label>
+      <input id="price" type="number" inputmode="decimal" min="0" step="any" value="45000">
+
+      <label for="down">Down payment (₹)</label>
+      <input id="down" type="number" inputmode="decimal" min="0" step="any" value="9000">
+
+      <label for="rate">Annual interest rate (%)</label>
+      <input id="rate" type="number" inputmode="decimal" min="0" step="any" value="14">
+
+      <label for="months">Tenure</label>
+      <select id="months">
+        <option value="3">3 months</option>
+        <option value="6">6 months</option>
+        <option value="9">9 months</option>
+        <option value="12" selected>12 months</option>
+        <option value="18">18 months</option>
+        <option value="24">24 months</option>
+        <option value="36">36 months</option>
+      </select>
+
+      <div class="presets" aria-label="Quick examples">
+        <button type="button" data-preset="tv">Smart TV</button>
+        <button type="button" data-preset="phone">Smartphone</button>
+        <button type="button" data-preset="fridge">Refrigerator</button>
+        <button type="button" data-preset="sofa">Sofa set</button>
+      </div>
+
+      <div class="error" id="error" role="alert"></div>
+    </section>
+
+    <section class="card" aria-label="EMI result">
+      <h2>Customer pays</h2>
+      <div class="emi-hero">
+        <div class="label">Monthly EMI</div>
+        <div class="amount" id="emi">—</div>
+        <div class="per" id="emiPer">per month</div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><span>Loan amount</span><span id="loan">—</span></div>
+        <div class="row"><span>Down payment</span><span id="downOut">—</span></div>
+        <div class="row"><span>Total interest</span><span id="interest">—</span></div>
+        <div class="row"><span>Total payable (with down payment)</span><span id="total">—</span></div>
+        <div class="row"><span>Extra vs paying in full</span><span id="extra">—</span></div>
+      </div>
+
+      <p class="note">Indicative calculation on a reducing-balance basis. Final EMI, processing fees and approval depend on the finance provider.</p>
+
+      <div class="actions">
+        <button class="btn" id="copyBtn" type="button">Copy WhatsApp summary</button>
+        <button class="btn secondary" id="shareBtn" type="button">Send on WhatsApp</button>
+      </div>
+      <p class="note" id="copyStatus" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer>
+    A small daily web experiment by Mohammed Sadiq, website designer in Hyderabad.<br>
+    <a href="../../">Back to portfolio</a> · <a href="../">More daily builds</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+function calculateEmi(price, downPayment, annualRatePercent, months) {
+  var loan = price - downPayment;
+  var monthlyRate = annualRatePercent / 1200;
+  var emi;
+  if (monthlyRate === 0) {
+    emi = loan / months;
+  } else {
+    var factor = Math.pow(1 + monthlyRate, months);
+    emi = loan * monthlyRate * factor / (factor - 1);
+  }
+  var totalInstalments = emi * months;
+  return {
+    loan: loan,
+    emi: emi,
+    totalInterest: totalInstalments - loan,
+    totalPayable: downPayment + totalInstalments
+  };
+}
+
+var inr = new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0
+});
+
+var els = {};
+["product","price","down","rate","months","emi","emiPer","loan","downOut",
+ "interest","total","extra","error","copyBtn","shareBtn","copyStatus"]
+ .forEach(function (id) { els[id] = document.getElementById(id); });
+
+var PRESETS = {
+  tv:     { product: "43-inch Smart TV", price: 45000, down: 9000,  rate: 14, months: 12 },
+  phone:  { product: "Smartphone",       price: 24999, down: 4999,  rate: 15, months: 12 },
+  fridge: { product: "Refrigerator",     price: 38000, down: 8000,  rate: 13, months: 18 },
+  sofa:   { product: "Sofa set",         price: 60000, down: 15000, rate: 14, months: 24 }
+};
+
+function readInputs() {
+  return {
+    product: els.product.value.trim(),
+    price: parseFloat(els.price.value),
+    down: parseFloat(els.down.value),
+    rate: parseFloat(els.rate.value),
+    months: parseInt(els.months.value, 10)
+  };
+}
+
+function validate(v) {
+  if (!isFinite(v.price) || v.price <= 0) return "Enter a product price above ₹0.";
+  if (!isFinite(v.down) || v.down < 0) return "Down payment cannot be negative.";
+  if (v.down >= v.price) return "Down payment must be less than the product price — otherwise there is no loan.";
+  if (!isFinite(v.rate) || v.rate < 0 || v.rate > 60) return "Enter an annual interest rate between 0% and 60%.";
+  if (!isFinite(v.months) || v.months <= 0) return "Choose a tenure.";
+  return "";
+}
+
+function summaryText(v, r) {
+  var lines = [];
+  lines.push("EMI details" + (v.product ? " — " + v.product : ""));
+  lines.push("Price: " + inr.format(v.price));
+  lines.push("Down payment: " + inr.format(v.down));
+  lines.push("Loan amount: " + inr.format(r.loan));
+  lines.push("Monthly EMI: " + inr.format(r.emi) + " x " + v.months + " months");
+  lines.push("Interest rate: " + v.rate + "% per year");
+  lines.push("Total payable: " + inr.format(r.totalPayable));
+  lines.push("(Indicative only — final EMI depends on the finance provider.)");
+  return lines.join("\n");
+}
+
+function render() {
+  var v = readInputs();
+  var problem = validate(v);
+  els.error.style.display = problem ? "block" : "none";
+  els.error.textContent = problem;
+  els.copyBtn.disabled = !!problem;
+  els.shareBtn.disabled = !!problem;
+  if (problem) {
+    ["emi","loan","downOut","interest","total","extra"].forEach(function (id) {
+      els[id].textContent = "—";
+    });
+    els.emiPer.textContent = "per month";
+    return null;
+  }
+  var r = calculateEmi(v.price, v.down, v.rate, v.months);
+  els.emi.textContent = inr.format(r.emi);
+  els.emiPer.textContent = "per month for " + v.months + " months";
+  els.loan.textContent = inr.format(r.loan);
+  els.downOut.textContent = inr.format(v.down);
+  els.interest.textContent = inr.format(r.totalInterest);
+  els.total.textContent = inr.format(r.totalPayable);
+  els.extra.textContent = inr.format(r.totalPayable - v.price);
+  return { v: v, r: r };
+}
+
+["product","price","down","rate","months"].forEach(function (id) {
+  els[id].addEventListener("input", function () {
+    els.copyStatus.textContent = "";
+    render();
+  });
+  els[id].addEventListener("change", render);
+});
+
+document.querySelectorAll("[data-preset]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var p = PRESETS[btn.getAttribute("data-preset")];
+    els.product.value = p.product;
+    els.price.value = p.price;
+    els.down.value = p.down;
+    els.rate.value = p.rate;
+    els.months.value = String(p.months);
+    els.copyStatus.textContent = "";
+    render();
+  });
+});
+
+els.copyBtn.addEventListener("click", function () {
+  var out = render();
+  if (!out) return;
+  var text = summaryText(out.v, out.r);
+  function done() { els.copyStatus.textContent = "Summary copied — paste it into WhatsApp."; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () {
+      els.copyStatus.textContent = text;
+    });
+  } else {
+    els.copyStatus.textContent = text;
+  }
+});
+
+els.shareBtn.addEventListener("click", function () {
+  var out = render();
+  if (!out) return;
+  window.open("https://wa.me/?text=" + encodeURIComponent(summaryText(out.v, out.r)), "_blank", "noopener");
+});
+
+render();
+</script>
+</body>
+</html>
