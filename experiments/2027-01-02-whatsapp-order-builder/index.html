@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Order Builder — Daily Build</title>
+<meta name="description" content="A simple order page for small shops and restaurants: pick items, see the total, and send the order on WhatsApp.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f3;color:#17211a;line-height:1.5;padding:24px 16px 48px}
+  .wrap{max-width:980px;margin:0 auto}
+  header{text-align:center;margin-bottom:22px}
+  .badge{display:inline-block;background:#dcf2e3;color:#146c2e;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.15}
+  header p{color:#526157;margin-top:8px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+  .card{background:#fff;border:1px solid #e0e7df;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(20,60,35,.06)}
+  .card h2{font-size:18px;margin-bottom:14px}
+  .item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eef2ee}
+  .item:last-child{border-bottom:none}
+  .emoji{font-size:28px;width:48px;height:48px;display:grid;place-items:center;background:#f0f7f1;border-radius:14px;flex:none}
+  .item-info{flex:1;min-width:0}
+  .item-info strong{display:block}
+  .item-info span{color:#68776c;font-size:14px}
+  .price{font-weight:700;white-space:nowrap}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:34px;height:34px;border-radius:50%;border:1px solid #cfe0d2;background:#fff;font-size:18px;cursor:pointer;color:#146c2e;font-weight:700}
+  .qty button:active{background:#dcf2e3}
+  .qty b{min-width:20px;text-align:center}
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  input,textarea{width:100%;padding:12px 14px;border:1px solid #cfdacf;border-radius:12px;font:inherit;background:#fbfdfb}
+  input:focus,textarea:focus{outline:2px solid #25d366;border-color:transparent}
+  .row{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+  .row.total{border-top:2px dashed #d7e2d8;margin-top:8px;padding-top:12px;font-size:19px;font-weight:800}
+  .free{color:#146c2e;font-weight:700}
+  .hint{font-size:13px;color:#68776c;margin-top:6px}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  .btn{border:none;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn-wa{background:#25d366;color:#06351a}
+  .btn-copy{background:#17211a;color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .empty{color:#68776c;text-align:center;padding:18px 0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#17211a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;transition:transform .3s;z-index:10;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:#68776c;font-size:14px;margin-top:26px}
+  @media (max-width:720px){
+    body{padding:16px 12px 40px}
+    .grid{grid-template-columns:1fr}
+    .card{padding:16px}
+    .emoji{width:42px;height:42px;font-size:24px}
+    .item{flex-wrap:wrap}
+    .qty{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Daily Build · 2 Jan 2027</span>
+    <h1>WhatsApp Order Builder</h1>
+    <p>A simple order page for small shops and restaurants. Pick items, see the total, and send the order straight on WhatsApp — no app needed.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Menu">
+      <h2>🍽️ Menu</h2>
+      <div id="menu"></div>
+      <p class="hint">Free delivery on orders of ₹499 or more. Delivery fee otherwise: ₹40.</p>
+    </section>
+
+    <section class="card" aria-label="Your order">
+      <h2>🧾 Your Order</h2>
+      <div id="summary"><p class="empty">Your cart is empty.<br>Add something tasty from the menu.</p></div>
+
+      <label for="custName">Your name</label>
+      <input id="custName" type="text" placeholder="e.g. Mohammed Sadiq" autocomplete="name">
+      <label for="custAddress">Delivery address</label>
+      <textarea id="custAddress" rows="2" placeholder="House no., street, area"></textarea>
+      <label for="shopNumber">Shop WhatsApp number</label>
+      <input id="shopNumber" type="tel" inputmode="numeric" placeholder="10-digit mobile number">
+      <p class="hint">Demo only — enter the shop's number to send the order to it.</p>
+
+      <div class="actions">
+        <button class="btn btn-wa" id="sendBtn" disabled>Send Order on WhatsApp</button>
+        <button class="btn btn-copy" id="copyBtn" disabled>Copy Order Text</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>Built by Mohammed Sadiq, website designer in Hyderabad · Daily Build experiment</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU = [
+  { id: "biryani", emoji: "🍗", name: "Chicken Biryani", desc: "Family favourite, serves 1", price: 249 },
+  { id: "kebab",   emoji: "🍢", name: "Chicken Kebab (6 pc)", desc: "Charcoal grilled", price: 199 },
+  { id: "paneer",  emoji: "🧀", name: "Paneer Butter Masala", desc: "Creamy tomato gravy", price: 219 },
+  { id: "naan",    emoji: "🫓", name: "Butter Naan (2 pc)", desc: "Fresh from the tandoor", price: 79 },
+  { id: "friedrice", emoji: "🍚", name: "Veg Fried Rice", desc: "Wok tossed, mild spice", price: 159 },
+  { id: "lassi",   emoji: "🥛", name: "Sweet Lassi", desc: "Thick and chilled", price: 99 }
+];
+const FREE_ABOVE = 499, DELIVERY_FEE = 40;
+const cart = {};
+const inr = n => "₹" + n.toLocaleString("en-IN");
+
+function totals() {
+  let subtotal = 0, count = 0;
+  for (const item of MENU) {
+    const q = cart[item.id] || 0;
+    subtotal += q * item.price;
+    count += q;
+  }
+  const delivery = count === 0 ? 0 : (subtotal >= FREE_ABOVE ? 0 : DELIVERY_FEE);
+  return { subtotal, delivery, total: subtotal + delivery, count };
+}
+
+function renderMenu() {
+  document.getElementById("menu").innerHTML = MENU.map(item => `
+    <div class="item">
+      <div class="emoji">${item.emoji}</div>
+      <div class="item-info"><strong>${item.name}</strong><span>${item.desc}</span></div>
+      <div class="price">${inr(item.price)}</div>
+      <div class="qty">
+        <button aria-label="Remove one ${item.name}" onclick="changeQty('${item.id}',-1)">−</button>
+        <b>${cart[item.id] || 0}</b>
+        <button aria-label="Add one ${item.name}" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+    </div>`).join("");
+}
+
+function renderSummary() {
+  const t = totals();
+  const box = document.getElementById("summary");
+  if (t.count === 0) {
+    box.innerHTML = '<p class="empty">Your cart is empty.<br>Add something tasty from the menu.</p>';
+  } else {
+    const lines = MENU.filter(i => cart[i.id]).map(i =>
+      `<div class="row"><span>${i.name} × ${cart[i.id]}</span><span>${inr(i.price * cart[i.id])}</span></div>`).join("");
+    const away = FREE_ABOVE - t.subtotal;
+    box.innerHTML = lines
+      + `<div class="row"><span>Subtotal</span><span>${inr(t.subtotal)}</span></div>`
+      + `<div class="row"><span>Delivery</span><span>${t.delivery === 0 ? '<span class="free">FREE</span>' : inr(t.delivery)}</span></div>`
+      + (away > 0 ? `<p class="hint">Add ${inr(away)} more for free delivery.</p>` : "")
+      + `<div class="row total"><span>Total</span><span>${inr(t.total)}</span></div>`;
+  }
+  document.getElementById("sendBtn").disabled = t.count === 0;
+  document.getElementById("copyBtn").disabled = t.count === 0;
+}
+
+function changeQty(id, delta) {
+  cart[id] = Math.max(0, Math.min(20, (cart[id] || 0) + delta));
+  renderMenu();
+  renderSummary();
+}
+
+function orderText() {
+  const t = totals();
+  const name = document.getElementById("custName").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  const lines = MENU.filter(i => cart[i.id]).map(i => `• ${i.name} × ${cart[i.id]} — ${inr(i.price * cart[i.id])}`);
+  return [
+    "Hello! I would like to order:",
+    ...lines,
+    `Subtotal: ${inr(t.subtotal)}`,
+    `Delivery: ${t.delivery === 0 ? "FREE" : inr(t.delivery)}`,
+    `Total: ${inr(t.total)}`,
+    name ? `Name: ${name}` : "",
+    address ? `Address: ${address}` : ""
+  ].filter(Boolean).join("\n");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+document.getElementById("sendBtn").addEventListener("click", () => {
+  const digits = document.getElementById("shopNumber").value.replace(/\D/g, "");
+  const number = digits.length === 10 ? "91" + digits : digits;
+  if (number.length < 11) { toast("Please enter the shop's 10-digit WhatsApp number."); return; }
+  window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(orderText()), "_blank");
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(orderText());
+    toast("Order copied. Paste it anywhere.");
+  } catch (e) {
+    toast("Copy failed on this browser.");
+  }
+});
+
+renderMenu();
+renderSummary();
+</script>
+</body>
+</html>
